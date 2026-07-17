@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calistenia Pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Cargar Google Fonts Outfit de forma opcional (offline fallback está en CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Panel Superior (Navbar superior) -->
+    <header class="app-header">
+        <div class="user-profile">
+            <div class="avatar">CP</div>
+            <div class="user-info">
+                <span class="greeting">Entrena hoy</span>
+                <h2 class="username">Atleta Calistenia</h2>
+            </div>
+        </div>
+        <div class="streak-badge">
+            <svg class="icon flame-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.66 11.57c-.77-2.6-2.5-4.8-4.73-6.47a9.2 9.2 0 0 0-4.32-1.92c-.22-.04-.41.13-.39.35.15 1.58-.15 3.2-.89 4.6-1.12 2.1-2.92 3.73-3.13 6.27-.14 1.76.54 3.51 1.77 4.77a7.22 7.22 0 0 0 5.16 2.1c2 0 3.86-.8 5.18-2.23a8.34 8.34 0 0 0 2-5.46c0-.75-.15-1.47-.46-2.01zm-7.6 6.9c-.83-.17-1.57-.65-2.05-1.37a3.86 3.86 0 0 1-.51-2c0-1.28.65-2.5 1.7-3.23.18-.12.44-.01.46.21.13 1.25.75 2.4 1.72 3.19.16.13.2.37.07.53a3.52 3.52 0 0 1-1.39.9z"/>
+            </svg>
+            <span id="streak-count">0</span> días
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de Pantallas -->
+    <main class="app-content">
+
+        <!-- PANTALLA: INICIO (DASHBOARD) -->
+        <section id="screen-home" class="app-screen active">
+            <!-- Estadísticas rápidas -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Completados</span>
+                    <span class="stat-value" id="stats-workouts">0</span>
+                    <span class="stat-sub">Entrenamientos</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Minutos</span>
+                    <span class="stat-value" id="stats-minutes">0</span>
+                    <span class="stat-sub">Tiempo total</span>
+                </div>
+            </div>
+
+            <!-- Rutina del día recomendada -->
+            <div class="section-title">Recomendado para Hoy</div>
+            <div class="recommendation-card" id="recommended-workout-card">
+                <div class="card-tag">Plan Diario</div>
+                <h3>Cuerpo Completo (Básico)</h3>
+                <p>Perfecto para construir fuerza general y dominar los patrones de movimiento esenciales.</p>
+                <div class="card-meta">
+                    <span>⏱️ 35 min</span>
+                    <span>🔥 Principiante</span>
+                </div>
+                <button class="btn btn-primary" onclick="app.startRecommendedWorkout()">Empezar Ahora</button>
+            </div>
+
+            <!-- Motivación del día -->
+            <div class="quote-card">
+                <p class="quote-text">"La gravedad es tu única resistencia. Domínala y dominarás tu cuerpo."</p>
+                <span class="quote-author">- Filosofía de Calistenia</span>
+            </div>
+        </section>
+
+        <!-- PANTALLA: RUTINAS -->
+        <section id="screen-routines" class="app-screen">
+            <div class="screen-header">
+                <h2>Rutinas de Entrenamiento</h2>
+                <p>Selecciona un plan según tu nivel</p>
+            </div>
+
+            <!-- Selector de Nivel -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="app.filterRoutines('all')">Todos</button>
+                <button class="tab-btn" onclick="app.filterRoutines('principiante')">Principiante</button>
+                <button class="tab-btn" onclick="app.filterRoutines('intermedio')">Intermedio</button>
+                <button class="tab-btn" onclick="app.filterRoutines('avanzado')">Avanzado</button>
+            </div>
+
+            <!-- Lista de Rutinas -->
+            <div class="routines-list" id="routines-container">
+                <!-- Generado dinámicamente -->
+            </div>
+        </section>
+
+        <!-- PANTALLA: BIBLIOTECA DE EJERCICIOS -->
+        <section id="screen-exercises" class="app-screen">
+            <div class="screen-header">
+                <h2>Biblioteca</h2>
+                <p>Guía técnica de movimientos</p>
+            </div>
+
+            <!-- Barra de Búsqueda -->
+            <div class="search-wrapper">
+                <input type="text" id="exercise-search" placeholder="Buscar ejercicio..." oninput="app.searchExercises(this.value)">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </div>
+
+            <!-- Lista de Ejercicios -->
+            <div class="exercises-grid" id="exercises-container">
+                <!-- Generado dinámicamente -->
+            </div>
+        </section>
+
+        <!-- PANTALLA: HISTORIAL -->
+        <section id="screen-history" class="app-screen">
+            <div class="screen-header">
+                <h2>Tu Progreso</h2>
+                <p>Historial de actividad y constancia</p>
+            </div>
+
+            <!-- Resumen de progreso -->
+            <div class="progress-summary">
+                <div class="summary-item">
+                    <span class="summary-val" id="summary-streak">0</span>
+                    <span class="summary-lbl">Racha actual</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-item">
+                    <span class="summary-val" id="summary-total">0</span>
+                    <span class="summary-lbl">Completados</span>
+                </div>
+            </div>
+
+            <!-- Lista de entrenamientos guardados -->
+            <div class="section-title">Registro Reciente</div>
+            <div class="history-list" id="history-container">
+                <!-- Generado dinámicamente -->
+            </div>
+        </section>
+
+        <!-- PANTALLA ACTIVA DE ENTRENAMIENTO (Timer y Rutina Activa) -->
+        <section id="screen-workout-active" class="app-screen full-overlay">
+            <div class="workout-active-header">
+                <button class="btn-icon-close" onclick="app.confirmExitWorkout()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="workout-progress-bar-container">
+                    <div class="workout-progress-bar" id="workout-progress"></div>
+                </div>
+                <span class="workout-progress-text" id="workout-progress-text">Paso 1 de 5</span>
+            </div>
+
+            <div class="workout-active-body">
+                <!-- Estado 1: Ejercicio Activo -->
+                <div id="workout-exercise-state" class="workout-state-panel active">
+                    <div class="active-exercise-card">
+                        <span class="exercise-difficulty-tag" id="active-ex-muscle">Core</span>
+                        <h1 id="active-ex-name">Dominadas</h1>
+                        <p class="active-ex-description" id="active-ex-desc">Realiza repeticiones controladas manteniendo el cuerpo alineado.</p>
+                        
+                        <div class="workout-sets-checklist" id="sets-container">
+                            <!-- Casillas para series de repeticiones -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado 2: Descanso (Timer Activo) -->
+                <div id="workout-rest-state" class="workout-state-panel">
+                    <div class="rest-title">Periodo de Descanso</div>
+                    <div class="rest-timer-container">
+                        <svg class="timer-ring" viewBox="0 0 200 200">
+                            <circle class="timer-ring-bg" cx="100" cy="100" r="90" />
+                            <circle class="timer-ring-progress" id="timer-progress-ring" cx="100" cy="100" r="90" />
+                        </svg>
+                        <div class="timer-text" id="rest-timer-display">00:45</div>
+                    </div>
+                    <div class="next-exercise-preview">
+                        <span>Siguiente Ejercicio:</span>
+                        <h3 id="next-ex-preview-name">Flexiones</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Control de Entrenamiento -->
+            <div class="workout-active-footer">
+                <button class="btn btn-secondary" id="btn-prev-workout" onclick="app.prevWorkoutStep()">Anterior</button>
+                <button class="btn btn-primary" id="btn-next-workout" onclick="app.nextWorkoutStep()">Completar Serie</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Detalle de Ejercicio (Modal deslizable de abajo a arriba) -->
+    <div class="drawer-overlay" id="exercise-drawer-overlay" onclick="app.closeExerciseDrawer()">
+        <div class="drawer" id="exercise-drawer" onclick="event.stopPropagation()">
+            <div class="drawer-handle"></div>
+            <div class="drawer-body">
+                <div class="drawer-header">
+                    <span class="drawer-badge" id="drawer-muscle">Espalda</span>
+                    <h2 id="drawer-title">Dominadas</h2>
+                    <span class="drawer-level" id="drawer-level">Intermedio</span>
+                </div>
+                <div class="drawer-content">
+                    <div class="drawer-section">
+                        <h3>Descripción</h3>
+                        <p id="drawer-description">Ejercicio principal de tracción del tren superior utilizando una barra.</p>
+                    </div>
+                    <div class="drawer-section">
+                        <h3>Guía Paso a Paso</h3>
+                        <ol id="drawer-steps">
+                            <!-- Pasos dinámicos -->
+                        </ol>
+                    </div>
+                    <div class="drawer-section">
+                        <h3>Errores Comunes</h3>
+                        <ul id="drawer-mistakes">
+                            <!-- Errores dinámicos -->
+                        </ul>
+                    </div>
+                    <button class="btn btn-secondary btn-block" onclick="app.closeExerciseDrawer()">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menú de Navegación Inferior (Persistent Bottom Nav) -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="app.switchScreen('home', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>
+            </svg>
+            <span>Inicio</span>
+        </button>
+        <button class="nav-item" onclick="app.switchScreen('routines', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 13.43 12 12 13.43l3.57 3.57L12 20.57 13.43 22 17 18.43 20.57 22 22 20.57l-3.57-3.57L22 13.43z" fill="currentColor"/>
+                <path d="M12 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h4v-2H3V6h9v5h2V6c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                <circle cx="17" cy="6" r="3" fill="currentColor"/>
+            </svg>
+            <span>Rutinas</span>
+        </button>
+        <button class="nav-item" onclick="app.switchScreen('exercises', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z" fill="currentColor"/>
+                <path d="M10 9h8v2h-8zm0 3h8v2h-8zm0-6h8v2h-8z" fill="currentColor"/>
+            </svg>
+            <span>Biblioteca</span>
+        </button>
+        <button class="nav-item" onclick="app.switchScreen('history', this)">
+            <svg class="nav-icon" viewBox="0 0 24 24">
+                <path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" fill="currentColor"/>
+            </svg>
+            <span>Progreso</span>
+        </button>
+    </nav>
+
+    <!-- Audio para indicar fin de descanso -->
+    <audio id="sound-bell" src="data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ1vT18AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" preload="auto"></audio>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
