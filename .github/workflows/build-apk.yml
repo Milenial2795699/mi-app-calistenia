@@ -22,13 +22,13 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Configurar Gradle
-      uses: gradle/actions/setup-gradle@v4
-      with:
-        gradle-version: '8.2'
+    - name: Descargar e Instalar Gradle 8.2
+      run: |
+        wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip
+        unzip -q gradle-8.2-bin.zip
 
-    - name: Compilar APK con Gradle
-      run: gradle assembleDebug --no-daemon
+    - name: Compilar APK con Gradle 8.2
+      run: ./gradle-8.2/bin/gradle assembleDebug --no-daemon
 
     - name: Subir Archivo APK
       uses: actions/upload-artifact@v4
